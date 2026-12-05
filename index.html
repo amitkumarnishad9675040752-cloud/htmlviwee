@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML Grabber</title>
+<style>
+@property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
+:root{
+  --pink:#ff2e63; --magenta:#c026d3; --purple:#7b2ff7;
+  --cyan:#00d4ff; --amber:#ffb703; --green:#00e08a; --orange:#ff7a18;
+  --saffron:#ff9933; --india-green:#138808; --navy:#000080;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;min-height:100vh;padding:16px 14px 44px;
+  font-family:"Segoe UI",Inter,system-ui,-apple-system,sans-serif;
+  color:#fff;display:flex;flex-direction:column;align-items:center;
+  overflow-x:hidden;position:relative;
+  background:linear-gradient(150deg,#1a0a33,#00203a 28%,#33150a 55%,#00260f 80%,#1a0a33);
+  background-size:300% 300%;animation:bgmove 22s ease infinite;
+}
+@keyframes bgmove{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+body::before{
+  content:"";position:fixed;inset:-30%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(32% 24% at 12% 5%,rgba(255,153,51,.6),transparent 70%),
+    radial-gradient(32% 24% at 90% 12%,rgba(0,212,255,.5),transparent 70%),
+    radial-gradient(34% 26% at 6% 90%,rgba(19,136,8,.6),transparent 70%),
+    radial-gradient(34% 26% at 94% 86%,rgba(255,46,99,.45),transparent 70%),
+    radial-gradient(26% 20% at 50% 48%,rgba(255,255,255,.22),transparent 70%);
+  filter:blur(46px) saturate(1.25);
+  animation:drift 14s ease-in-out infinite alternate;
+}
+@keyframes drift{to{transform:translate3d(0,-34px,0) scale(1.14)}}
+
+.spark{position:fixed;z-index:1;border-radius:50%;pointer-events:none;
+  background:#fff;box-shadow:0 0 10px currentColor;animation:rise linear infinite}
+@keyframes rise{0%{transform:translateY(0) scale(.4);opacity:0}15%{opacity:.9}
+  100%{transform:translateY(-120vh) scale(1);opacity:0}}
+
+/* ================= FLAG ================= */
+.flag-chip{
+  position:absolute;top:13px;left:13px;z-index:6;
+  width:58px;height:39px;border-radius:8px;overflow:hidden;
+  box-shadow:
+    0 0 0 2px rgba(255,255,255,.95),
+    0 8px 22px rgba(0,0,0,.75),
+    0 0 26px rgba(255,153,51,.85),
+    0 0 44px rgba(19,136,8,.65);
+  animation:tilt 6s ease-in-out infinite;transform-origin:left center;
+}
+@keyframes tilt{0%,100%{transform:rotate(-6deg) skewY(1deg)}
+  50%{transform:rotate(4deg) skewY(-1.5deg) translateY(-4px)}}
+.flag-chip svg{display:block;width:100%;height:100%}
+.flag-chip::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(105deg,transparent 32%,rgba(255,255,255,.75) 50%,transparent 68%);
+  background-size:250% 100%;animation:sheen 4s linear infinite;
+}
+@keyframes sheen{from{background-position:180% 0}to{background-position:-80% 0}}
+.chakra{animation:chak 14s linear infinite;transform-origin:150px 100px}
+@keyframes chak{to{transform:rotate(360deg)}}
+
+/* ================= HEADER ================= */
+.head{position:relative;z-index:2;text-align:center;margin:32px 0 22px}
+.head .top{font-size:11px;letter-spacing:7.5px;text-transform:uppercase;
+  color:#ffd9a8;font-weight:900;margin-bottom:10px;
+  text-shadow:0 0 22px rgba(255,153,51,.95)}
+.head h1{margin:0;font-size:clamp(19px,5.4vw,25px);font-weight:900;letter-spacing:5px;
+  text-transform:uppercase;line-height:1;
+  background:linear-gradient(92deg,#ff9933,#ffb703 50%,#ff9933);
+  background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shine 5s linear infinite;filter:drop-shadow(0 0 22px rgba(255,153,51,.85))}
+@keyframes shine{to{background-position:220% center}}
+.head .name{margin:8px 0 0;font-size:clamp(44px,14vw,66px);font-weight:900;
+  letter-spacing:4px;line-height:.95;text-transform:uppercase;
+  background:linear-gradient(92deg,#ff9933,#ffffff 24%,#00e08a 48%,#ffffff 68%,#ff9933);
+  background-size:280% auto;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shine 4.2s linear infinite;
+  filter:drop-shadow(0 0 34px rgba(255,153,51,.9)) drop-shadow(0 0 62px rgba(19,136,8,.6))}
+.head .bar{width:158px;height:4.5px;margin:16px auto 0;border-radius:99px;
+  background:linear-gradient(90deg,#ff9933,#ffffff 48%,#138808,#ffffff 76%,#ff9933);
+  background-size:250% auto;animation:shine 2.8s linear infinite;
+  box-shadow:0 0 24px rgba(255,153,51,.9),0 0 40px rgba(19,136,8,.6)}
+
+/* ================= CARD ================= */
+.card{
+  position:relative;width:100%;max-width:560px;z-index:2;
+  border-radius:30px;padding:26px 20px 22px;overflow:hidden;
+  box-shadow:0 34px 85px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.mesh{position:absolute;inset:-48%;z-index:0;
+  background:conic-gradient(from 0deg,#ff9933,#ffb703,#ffffff,#00e08a,#138808,#00d4ff,#c026d3,#ff9933);
+  filter:blur(30px) saturate(1.8);animation:spin 11s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.veil{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(120% 80% at 50% 0%,rgba(255,255,255,.26),transparent 62%),
+             linear-gradient(180deg,rgba(8,4,26,.1),rgba(8,4,26,.4))}
+.card::before{content:"";position:absolute;inset:0;z-index:3;border-radius:30px;padding:3px;
+  background:conic-gradient(from var(--a),#ff9933,#ffffff,#138808,#00d4ff,#c026d3,#ff9933);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  animation:rot 7.5s linear infinite;pointer-events:none}
+@keyframes rot{to{--a:360deg}}
+.card > *{position:relative;z-index:2}
+
+h2{margin:0 0 4px;text-align:center;font-size:22px;font-weight:900;letter-spacing:.4px;
+  background:linear-gradient(92deg,#fff,#ffe4c2 50%,#fff);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 16px rgba(0,0,0,.6))}
+h2 .ico{font-size:.9em;margin-right:6px;filter:drop-shadow(0 0 14px rgba(255,255,255,.9))}
+.sub{margin:0 0 18px;text-align:center;font-size:12.5px;font-weight:700;
+  color:rgba(255,255,255,.92);text-shadow:0 2px 14px rgba(0,0,0,.55)}
+
+.in-row{display:flex;gap:9px}
+input[type=url]{
+  flex:1;min-width:0;padding:16px 16px;border-radius:15px;border:none;
+  background:#fff;color:#12102a;font-size:14.5px;font-weight:700;
+  letter-spacing:.2px;outline:none;
+  box-shadow:0 14px 34px rgba(0,0,0,.4),inset 0 0 0 2px transparent;transition:.24s;
+}
+input[type=url]::placeholder{color:#a8a5bd;font-weight:500}
+input[type=url]:focus{box-shadow:0 14px 36px rgba(0,0,0,.45),inset 0 0 0 2px var(--cyan),0 0 0 6px rgba(0,212,255,.38)}
+#pasteBtn{
+  flex:0 0 76px;padding:0;border-radius:15px;font-size:12.5px;font-weight:900;
+  letter-spacing:.8px;text-transform:uppercase;color:#06130c;
+  background:linear-gradient(120deg,#00e08a,#00d4ff);border:none;cursor:pointer;
+  box-shadow:0 12px 28px rgba(0,224,138,.4);transition:.25s;
+}
+#pasteBtn:hover{transform:translateY(-2px)}
+
+.btn-row{display:flex;gap:9px;margin-top:12px}
+.btn-row button{
+  flex:1;padding:16px;border:none;border-radius:15px;cursor:pointer;
+  font-size:15px;font-weight:900;letter-spacing:.5px;color:#fff;
+  background:linear-gradient(115deg,#ff9933,#ff7a18 32%,#e02ba8 58%,#c026d3 78%,#ff9933);
+  background-size:240% auto;transition:.28s;
+  box-shadow:0 18px 40px rgba(255,122,24,.6),inset 0 1px 0 rgba(255,255,255,.5);
+  text-shadow:0 1px 12px rgba(0,0,0,.45);
+}
+.btn-row button:hover{background-position:right center;transform:translateY(-2px)}
+.btn-row button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+.msg{position:relative;margin-top:14px;padding:16px;border-radius:16px;text-align:center;
+  font-size:13px;font-weight:800;color:#fff;
+  background:linear-gradient(120deg,rgba(255,153,51,.3),rgba(255,255,255,.16) 50%,rgba(19,136,8,.3));
+  border:1.5px solid rgba(255,255,255,.35);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3);text-shadow:0 2px 14px rgba(0,0,0,.55);
+  overflow:hidden;transition:.3s}
+.msg.warn{border-color:rgba(255,183,3,.85);background:rgba(255,183,3,.3)}
+.msg.good{border-color:rgba(0,224,138,.85);background:rgba(0,224,138,.28)}
+.msg.err{border-color:rgba(255,46,99,.9);background:rgba(255,46,99,.3)}
+
+.acts{display:none;gap:8px;margin-top:12px}
+.acts.show{display:flex}
+.acts button{flex:1;padding:13px;border-radius:13px;border:1.5px solid rgba(255,255,255,.4);
+  background:rgba(255,255,255,.14);color:#fff;font-size:12.5px;font-weight:900;
+  letter-spacing:.6px;cursor:pointer;transition:.22s;backdrop-filter:blur(8px)}
+.acts button:hover{background:rgba(255,255,255,.26);transform:translateY(-2px)}
+.acts button.dl{background:linear-gradient(120deg,#ff9933,#00e08a);color:#04120a;
+  border-color:transparent;box-shadow:0 12px 28px rgba(255,153,51,.5)}
+
+.meta{display:none;margin-top:10px;font-size:11px;font-weight:800;letter-spacing:.8px;
+  text-transform:uppercase;color:#ffe0bd;text-align:center;word-break:break-all}
+.meta.show{display:block}
+
+pre{
+  display:none;margin:12px 0 0;padding:14px;border-radius:14px;
+  max-height:340px;overflow:auto;text-align:left;
+  background:rgba(3,2,14,.82);border:1px solid rgba(255,255,255,.16);
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.55;
+  color:#c7f8e2;white-space:pre-wrap;word-break:break-word;
+}
+pre.show{display:block}
+pre::selection{background:rgba(255,153,51,.45)}
+
+.loader{width:24px;height:24px;margin:13px auto 0;display:none;
+  border:3px solid rgba(255,255,255,.28);border-top-color:#fff;border-radius:50%;
+  animation:rot2 .85s linear infinite;box-shadow:0 0 24px rgba(255,255,255,.55)}
+@keyframes rot2{to{transform:rotate(360deg)}}
+
+.foot{margin-top:22px;z-index:2;font-size:10px;letter-spacing:3.2px;text-transform:uppercase;
+  font-weight:900;background:linear-gradient(90deg,#ff9933,#ffffff,#138808,#ffffff,#ff9933);
+  background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shine 4s linear infinite;filter:drop-shadow(0 0 14px rgba(255,153,51,.7))}
+</style>
+</head>
+<body>
+
+<div class="spark" style="left:12%;bottom:-10px;width:4px;height:4px;color:#ff9933;animation-duration:13s"></div>
+<div class="spark" style="left:30%;bottom:-10px;width:3px;height:3px;color:#ffffff;animation-duration:17s;animation-delay:2s"></div>
+<div class="spark" style="left:52%;bottom:-10px;width:5px;height:5px;color:#138808;animation-duration:15s;animation-delay:4s"></div>
+<div class="spark" style="left:70%;bottom:-10px;width:3px;height:3px;color:#00d4ff;animation-duration:19s;animation-delay:1s"></div>
+<div class="spark" style="left:88%;bottom:-10px;width:4px;height:4px;color:#ff9933;animation-duration:14s;animation-delay:6s"></div>
+
+<!-- INDIA FLAG -->
+<div class="flag-chip">
+  <svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+    <rect width="300" height="66.67" fill="#FF9933"/>
+    <rect y="66.67" width="300" height="66.67" fill="#FFFFFF"/>
+    <rect y="133.33" width="300" height="66.67" fill="#138808"/>
+    <g class="chakra" fill="none" stroke="#000080">
+      <circle cx="150" cy="100" r="26" stroke-width="2.2"/>
+      <circle cx="150" cy="100" r="4" fill="#000080" stroke="none"/>
+      <g stroke-width="1.5">
+        <line x1="150" y1="74" x2="150" y2="94"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(15 150 100)"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(30 150 100)"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(45 150 100)"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(60 150 100)"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(75 150 100)"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(90 150 100)"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(105 150 100)"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(120 150 100)"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(135 150 100)"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(150 150 100)"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(165 150 100)"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(180 150 100)"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(195 150 100)"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(210 150 100)"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(225 150 100)"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(240 150 100)"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(255 150 100)"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(270 150 100)"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(285 150 100)"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(300 150 100)"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(315 150 100)"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(330 150 100)"/>
+        <line x1="150" y1="74" x2="150" y2="94" transform="rotate(345 150 100)"/>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<div class="head">
+  <div class="top">Designed &amp; Built</div>
+  <h1>Developed By</h1>
+  <div class="name">KIT KAT</div>
+  <div class="bar"></div>
+</div>
+
+<div class="card">
+  <div class="mesh"></div>
+  <div class="veil"></div>
+
+  <h2><span class="ico">🌐</span>HTML Grabber</h2>
+  <p class="sub">Koi bhi website ka link daalo — turant HTML milega</p>
+
+  <div class="in-row">
+    <input type="url" id="url" placeholder="https://example.com" autocomplete="off" spellcheck="false">
+    <button id="pasteBtn">Paste</button>
+  </div>
+
+  <div class="btn-row">
+    <button id="goBtn">Get HTML</button>
+  </div>
+
+  <div class="msg" id="status">Ready — link daalo</div>
+  <div class="loader" id="loader"></div>
+
+  <div class="acts" id="acts">
+    <button class="dl" id="dlBtn">⬇ Download</button>
+    <button id="copyBtn">⧉ Copy</button>
+    <button id="prevBtn">↗ Preview</button>
+  </div>
+
+  <div class="meta" id="meta"></div>
+  <pre id="code"></pre>
+</div>
+
+<div class="foot">KIT KAT · HTML Grabber</div>
+
+<script>
+(function(){
+"use strict";
+
+const $ = id => document.getElementById(id);
+const urlIn = $("url"), statusDiv = $("status"), loader = $("loader"),
+      codeEl = $("code"), metaEl = $("meta"), acts = $("acts"),
+      goBtn = $("goBtn"), pasteBtn = $("pasteBtn"),
+      dlBtn = $("dlBtn"), copyBtn = $("copyBtn"), prevBtn = $("prevBtn");
+
+let store = { html: "", name: "page.html", blobUrl: null };
+
+const say = (t, c) => { statusDiv.textContent = t; statusDiv.className = "msg " + (c || ""); };
+const bytes = n => n < 1024 ? n + " B" : n < 1048576 ? (n/1024).toFixed(1) + " KB" : (n/1048576).toFixed(2) + " MB";
+
+function normalize(u){
+  u = u.trim();
+  if (!u) return "";
+  if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+  return u;
+}
+
+function fileName(u){
+  try{
+    const o = new URL(u);
+    let b = (o.hostname + o.pathname).replace(/\/+$/, "")
+             .replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "");
+    if (!b) b = "page";
+    return b.slice(0, 60) + ".html";
+  }catch(e){ return "page.html"; }
+}
+
+async function tryFetch(target){
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 15000);
+  try{
+    const r = await fetch(target, { signal: ctrl.signal, redirect: "follow",
+                                    headers: { "Accept": "text/html,*/*" } });
+    clearTimeout(t);
+    if (!r.ok) return null;
+    const txt = await r.text();
+    return (txt && txt.trim().length > 30) ? txt : null;
+  }catch(e){ clearTimeout(t); return null; }
+}
+
+async function grab(url){
+  const chain = [
+    { label: "direct", u: url },
+    { label: "proxy 1", u: "https://api.allorigins.win/raw?url=" + encodeURIComponent(url) },
+    { label: "proxy 2", u: "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(url) },
+    { label: "proxy 3", u: "https://corsproxy.io/?" + encodeURIComponent(url) },
+  ];
+  for (const step of chain){
+    say("Trying " + step.label + "...", "warn");
+    const html = await tryFetch(step.u);
+    if (html) return html;
+  }
+  return null;
+}
+
+async function run(){
+  const url = normalize(urlIn.value);
+  if (!url){ say("Pehle link daalo", "err"); urlIn.focus(); return; }
+  try{ new URL(url); }catch(e){ say("Link theek nahi lag raha", "err"); return; }
+
+  goBtn.disabled = true; pasteBtn.disabled = true;
+  loader.style.display = "block";
+  acts.classList.remove("show"); metaEl.classList.remove("show");
+  codeEl.classList.remove("show"); codeEl.textContent = "";
+  if (store.blobUrl) URL.revokeObjectURL(store.blobUrl);
+
+  const html = await grab(url);
+
+  loader.style.display = "none";
+  goBtn.disabled = false; pasteBtn.disabled = false;
+
+  if (!html){ say("Fetch fail — site block kar rahi hai ya proxy down hai", "err"); return; }
+
+  store.html = html;
+  store.name = fileName(url);
+  store.blobUrl = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+
+  const title = (html.match(/<title[^>]*>([\s\S]{0,90}?)<\/title>/i) || [])[1];
+  metaEl.textContent = (title ? "Title: " + title.trim() + " · " : "") +
+                       bytes(new Blob([html]).size) + " · " + html.length + " chars";
+  metaEl.classList.add("show");
+
+  codeEl.textContent = html;
+  codeEl.classList.add("show");
+  acts.classList.add("show");
+  say("HTML mil gaya — download ya copy karo", "good");
+}
+
+dlBtn.addEventListener("click", () => {
+  if (!store.html) return;
+  const a = document.createElement("a");
+  a.href = store.blobUrl; a.download = store.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  say("Download shuru: " + store.name, "good");
+});
+
+copyBtn.addEventListener("click", async () => {
+  if (!store.html) return;
+  try{
+    await navigator.clipboard.writeText(store.html);
+    say("Poora code clipboard mein copy ho gaya", "good");
+  }catch(e){
+    const r = document.createRange();
+    r.selectNodeContents(codeEl);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    say("Select kar diya — Ctrl+C dabao", "warn");
+  }
+});
+
+prevBtn.addEventListener("click", () => {
+  if (!store.blobUrl) return;
+  window.open(store.blobUrl, "_blank");
+  say("Naye tab mein preview khula", "good");
+});
+
+pasteBtn.addEventListener("click", async () => {
+  try{
+    const t = await navigator.clipboard.readText();
+    if (t){ urlIn.value = t.trim(); say("Paste ho gaya", "good"); urlIn.focus(); }
+  }catch(e){ say("Clipboard permission nahi mili — manual paste karo", "warn"); }
+});
+
+goBtn.addEventListener("click", run);
+urlIn.addEventListener("keydown", e => { if (e.key === "Enter") run(); });
+})();
+</script>
+</body>
+  </html>
